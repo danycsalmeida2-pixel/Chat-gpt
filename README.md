@@ -9,3 +9,5 @@ O GitHub Actions compila automaticamente em **Actions → Build XL XITTER APK**.
 Baixe o APK no Android, abra o arquivo e autorize a instalação pelo navegador/gerenciador de arquivos quando solicitado. Abra XL XITTER, toque em **Ativar painel flutuante**, permita **Sobrepor a outros apps** e volte ao app para iniciar o painel.
 
 O APK de depuração é para testes.
+
+Compilação automática configurada em 22/12/2026.
