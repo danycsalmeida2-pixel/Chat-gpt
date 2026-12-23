@@ -1,20 +1,63 @@
 <!doctype html>
-<html lang="pt-BR"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#080b12"><title>A15 Pro Camera</title>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05070b"><title>A15 Pro Camera</title>
 <style>
-*{box-sizing:border-box}body{margin:0;background:#080b12;color:#fff;font:15px system-ui;padding:14px}main{max-width:700px;margin:auto}h1{color:#00d9f5;font-size:22px}.view{position:relative;background:#000;border-radius:18px;overflow:hidden;aspect-ratio:9/16;max-height:65vh;display:grid;place-items:center}video{width:100%;height:100%;object-fit:cover}#placeholder{position:absolute;text-align:center;padding:24px;color:#cbd5e1}.panel{background:#111827;border:1px solid #293548;border-radius:14px;padding:14px;margin:12px 0}button,select{border:0;border-radius:12px;padding:13px;background:#203047;color:white;font-weight:700;font-size:14px}button.primary{background:#00d9f5;color:#061116}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px}.controls button{min-height:48px}.status{color:#9fe9f5;font-size:13px;line-height:1.5;overflow-wrap:anywhere}input{width:100%;accent-color:#00d9f5}.muted{color:#aab7c8;font-size:12px}
-</style></head><body><main><h1>A15 PRO CAMERA</h1><div class="view"><video id="v" autoplay playsinline muted></video><div id="placeholder">📷<br><b>Câmera desligada</b><br><small>Toque em Ligar câmera</small></div></div>
-<div class="panel"><div class="controls"><button class="primary" id="on">LIGAR CÂMERA</button><button id="off">DESLIGAR</button><button id="switch">TROCAR CÂMERA</button><button id="photo">TIRAR FOTO</button><button id="rec">GRAVAR VÍDEO</button><select id="res"><option value="1080">1080p</option><option value="720">720p</option><option value="480">480p</option></select></div>
-<p>Zoom digital: <b id="zt">1.0×</b></p><input id="zoom" type="range" min="1" max="8" step=".1" value="1"><p class="muted">O zoom digital pode reduzir a qualidade. FPS e estabilização dependem do suporte real do aparelho/navegador.</p></div>
-<div class="panel"><b>Estado</b><p class="status" id="status" role="status" aria-live="polite">Aguardando você ligar a câmera.</p><p class="muted">Abra esta página em HTTPS no Chrome. Se o site perguntar, escolha Permitir para câmera.</p></div></main>
+:root{color-scheme:dark;--bg:#05070b;--panel:#11151d;--line:#252c38;--cyan:#00d9f5;--muted:#9ba6b7}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:#f7f8fa;font:15px -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;padding:env(safe-area-inset-top) 14px env(safe-area-inset-bottom)}
+main{max-width:720px;margin:auto;padding:14px 0 26px}.top{display:flex;align-items:center;justify-content:space-between;margin:5px 2px 14px}.brand{font-size:13px;letter-spacing:2px;font-weight:800}.live{font-size:11px;color:#a8b2c2}.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#596273;margin-right:6px}
+.stage{position:relative;background:#000;border-radius:25px;overflow:hidden;aspect-ratio:9/16;max-height:66vh;display:grid;place-items:center;border:1px solid #252a33}video{width:100%;height:100%;object-fit:cover}#placeholder{position:absolute;text-align:center;color:#d5dbe5;padding:24px;line-height:1.8}#placeholder .cam{font-size:40px}
+.overlay{position:absolute;inset:14px 14px auto;display:flex;justify-content:space-between;pointer-events:none}.pill{background:#090d15b8;border:1px solid #ffffff20;border-radius:30px;padding:7px 11px;font-size:11px;backdrop-filter:blur(10px)}
+.bottom{display:flex;justify-content:center;align-items:center;gap:22px;padding:17px 0}.round{width:54px;height:54px;border-radius:50%;border:1px solid #566171;background:#202733;color:white;font-size:20px}.shutter{width:68px;height:68px;border:5px solid #e8edf4;background:white;border-radius:50%;box-shadow:0 0 0 3px #ffffff40}.round:active,.shutter:active{transform:scale(.95)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:18px;padding:15px;margin:12px 0}.row{display:flex;align-items:center;justify-content:space-between;gap:10px}.label{font-size:13px;color:#dbe1ea;font-weight:650}.muted{color:var(--muted);font-size:12px;line-height:1.5}.modes{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}button,select{font:inherit}button,select{border:1px solid #303948;background:#202733;color:#f5f7fa;border-radius:12px;padding:11px;font-size:13px;font-weight:650}.selected{border-color:var(--cyan);color:var(--cyan);background:#06303a}.controls{display:grid;grid-template-columns:1fr 1fr;gap:9px;margin-top:12px}.controls button{min-height:46px}.primary{background:var(--cyan);color:#041014;border-color:var(--cyan)}input[type=range]{width:100%;accent-color:var(--cyan)}.zoomrow{display:flex;gap:9px;align-items:center}.zoomrow button{flex:1}.status{color:#b8eefa;font-size:12px;line-height:1.5;overflow-wrap:anywhere;margin-bottom:0}.warn{color:#ffd28a}.hidden{display:none!important}
+</style></head>
+<body><main>
+<header class="top"><div class="brand">A15 <span style="color:var(--cyan)">PRO CAMERA</span></div><div class="live"><span class="dot" id="dot"></span><span id="liveText">PRONTA</span></div></header>
+<div class="stage"><video id="v" autoplay playsinline muted></video><div id="placeholder"><div class="cam">◎</div><b>Câmera desligada</b><br><span class="muted">Toque no botão central para iniciar</span></div><div class="overlay"><span class="pill" id="fpsPill">-- FPS</span><span class="pill" id="resPill">--</span></div></div>
+<div class="bottom"><button class="round" id="flip" aria-label="Trocar câmera">↻</button><button class="shutter" id="photo" aria-label="Tirar foto"></button><button class="round" id="record" aria-label="Gravar vídeo">●</button></div>
+<section class="panel">
+<div class="row"><span class="label">Formato de vídeo</span><span class="muted">FPS solicitado</span></div>
+<div class="modes"><button data-fps="30">30 FPS</button><button data-fps="60" class="selected">60 FPS</button><button data-fps="120">120 FPS</button></div>
+<div class="row" style="margin-top:14px"><span class="label">Resolução</span><select id="resolution"><option value="1080">Full HD · 1080p</option><option value="720">HD · 720p</option><option value="480">SD · 480p</option></select></div>
+<p class="muted">60 FPS é solicitado ao aparelho. A taxa real depende do sensor, da câmera e do navegador. 4K/120 FPS só aparecem se o dispositivo realmente oferecer suporte.</p>
+</section>
+<section class="panel">
+<div class="row"><span class="label">Zoom</span><b id="zoomValue">1.0×</b></div><input id="zoom" type="range" min="1" max="8" step=".1" value="1">
+<div class="zoomrow"><button data-zoom="1">1×</button><button data-zoom="2">2×</button><button data-zoom="4">4×</button><button data-zoom="8">8×</button></div>
+</section>
+<section class="panel">
+<div class="controls"><button class="primary" id="start">LIGAR CÂMERA</button><button id="stop">DESLIGAR</button></div>
+<p class="status" id="status" role="status" aria-live="polite">Abra pelo Chrome em HTTPS e permita o acesso à câmera.</p>
+</section>
+<p class="muted" style="text-align:center">Interface inspirada em câmeras premium. Não é câmera de iPhone; desempenho e recursos dependem do hardware do Galaxy A15.</p>
+</main>
 <script>
-(()=>{const $=id=>document.getElementById(id),v=$('v');let stream=null,face='environment',rec=null,chunks=[],zoom=1;
-function msg(t){$('status').textContent=t}
-async function start(){if(!window.isSecureContext){msg('ERRO: página sem HTTPS. A câmera não pode ser acessada por arquivo local. Ative o GitHub Pages e abra o endereço https://.');return}if(!navigator.mediaDevices?.getUserMedia){msg('ERRO: navegador sem suporte. Abra este link no Google Chrome atualizado.');return}stop(false);msg('Solicitando permissão da câmera…');try{stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:Number($('res').value=== '1080'?1920:$('res').value=== '720'?1280:854)},height:{ideal:Number($('res').value)},frameRate:{ideal:60}}});v.srcObject=stream;await v.play();$('placeholder').hidden=true;let s=stream.getVideoTracks()[0].getSettings();msg('Câmera ligada: '+s.width+'×'+s.height+'; FPS informado: '+(s.frameRate||'não informado')+'.');applyZoom()}catch(e){const m={NotAllowedError:'Permissão negada. No Chrome: ícone ao lado do endereço > Permissões > Câmera > Permitir; recarregue a página.',NotFoundError:'Nenhuma câmera encontrada.',NotReadableError:'Câmera ocupada por outro aplicativo. Feche-o e tente novamente.',OverconstrainedError:'Resolução não suportada. Tente 720p.',SecurityError:'A câmera exige endereço HTTPS.'};msg('ERRO '+e.name+': '+(m[e.name]||e.message||'não foi possível abrir a câmera.'))}}
-function stop(show=true){if(rec&&rec.state!=='inactive')rec.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;v.srcObject=null;$('placeholder').hidden=false;if(show)msg('Câmera desligada.')}
-function applyZoom(){zoom=Number($('zoom').value);$('zt').textContent=zoom.toFixed(1)+'×';v.style.transform='scale('+zoom+')'}
-function save(blob,name){let u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
-$('on').onclick=start;$('off').onclick=()=>stop();$('switch').onclick=()=>{face=face==='environment'?'user':'environment';if(stream)start()};$('zoom').oninput=applyZoom;
-$('photo').onclick=()=>{if(!stream)return msg('Ligue a câmera primeiro.');let w=v.videoWidth,h=v.videoHeight,c=document.createElement('canvas');c.width=w;c.height=h;let x=c.getContext('2d');let cw=w/zoom,ch=h/zoom;x.drawImage(v,(w-cw)/2,(h-ch)/2,cw,ch,0,0,w,h);c.toBlob(b=>save(b,'A15-foto.jpg'),'image/jpeg',.95)};
-$('rec').onclick=()=>{if(!stream)return msg('Ligue a câmera primeiro.');if(rec&&rec.state==='recording'){rec.stop();return}let mime=['video/mp4;codecs=h264','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x));try{chunks=[];rec=new MediaRecorder(stream,mime?{mimeType:mime}:{});rec.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};rec.onstop=()=>{let type=rec.mimeType||'video/webm';save(new Blob(chunks,{type}),'A15-video.'+(type.includes('mp4')?'mp4':'webm'));$('rec').textContent='GRAVAR VÍDEO';msg('Vídeo salvo.');};rec.start();$('rec').textContent='PARAR GRAVAÇÃO';msg('Gravando vídeo…')}catch(e){msg('Erro ao gravar: '+e.message)}};
+(()=> {
+const $=id=>document.getElementById(id),video=$('v');let stream=null,face='environment',recorder=null,chunks=[],fps=60,zoom=1,track=null,zoomCap=null;
+const say=t=>$('status').textContent=t;
+function setLive(on){$('dot').style.background=on?'#22d38a':'#596273';$('liveText').textContent=on?'CÂMERA ATIVA':'PRONTA'}
+function settings(){if(!track)return;const s=track.getSettings();$('fpsPill').textContent=(s.frameRate?Math.round(s.frameRate):'--')+' FPS';$('resPill').textContent=(s.width||'--')+'×'+(s.height||'--')}
+async function start(){
+ if(!window.isSecureContext){say('ERRO: câmera exige HTTPS. Abra o site publicado pelo GitHub Pages.');return}
+ if(!navigator.mediaDevices?.getUserMedia){say('Navegador sem suporte à câmera. Abra no Google Chrome atualizado.');return}
+ stop(false);say('Solicitando acesso à câmera…');
+ const h=Number($('resolution').value),w=Math.round(h*16/9);
+ try{
+  stream=await navigator.mediaDevices.getUserMedia({audio:false,video:{facingMode:{ideal:face},width:{ideal:w},height:{ideal:h},frameRate:{ideal:fps,max:fps}}});
+  video.srcObject=stream;await video.play();track=stream.getVideoTracks()[0];const caps=track.getCapabilities?track.getCapabilities():{};zoomCap=caps.zoom||null;
+  $('placeholder').classList.add('hidden');setLive(true);settings();
+  const actual=track.getSettings().frameRate;
+  say('Câmera ligada. Taxa real informada: '+(actual?actual+' FPS':'não informada')+'. '+(actual&&actual>=fps?'Meta atingida.':'O aparelho/navegador pode limitar a taxa solicitada.'));
+  applyZoom();
+ }catch(e){const m={NotAllowedError:'Permissão negada. No Chrome, toque no ícone ao lado do endereço > Permissões > Câmera > Permitir.',NotFoundError:'Nenhuma câmera encontrada.',NotReadableError:'A câmera está sendo usada por outro aplicativo. Feche-o e tente novamente.',OverconstrainedError:'Essa combinação de resolução/FPS não é suportada. Tente 720p ou 30 FPS.',SecurityError:'A câmera exige HTTPS.'};say('ERRO '+e.name+': '+(m[e.name]||e.message||'Não foi possível abrir a câmera.'));stop(false)}
+}
+function stop(show=true){if(recorder&&recorder.state!=='inactive')recorder.stop();if(stream)stream.getTracks().forEach(t=>t.stop());stream=null;track=null;video.srcObject=null;$('placeholder').classList.remove('hidden');$('fpsPill').textContent='-- FPS';$('resPill').textContent='--';setLive(false);if(show)say('Câmera desligada.')}
+async function applyZoom(){zoom=Number($('zoom').value);$('zoomValue').textContent=zoom.toFixed(1)+'×';if(track&&zoomCap){try{const z=Math.min(zoomCap.max,Math.max(zoomCap.min,zoom));await track.applyConstraints({advanced:[{zoom:z}]});video.style.transform='scale(1)';return}catch(e){}}video.style.transform='scale('+zoom+')'}
+function save(blob,name){const u=URL.createObjectURL(blob),a=document.createElement('a');a.href=u;a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(u),30000)}
+$('start').onclick=start;$('stop').onclick=()=>stop();$('flip').onclick=()=>{face=face==='environment'?'user':'environment';if(stream)start()};$('resolution').onchange=()=>{if(stream)start()};document.querySelectorAll('[data-fps]').forEach(b=>b.onclick=()=>{fps=Number(b.dataset.fps);document.querySelectorAll('[data-fps]').forEach(x=>x.classList.toggle('selected',x===b));if(stream)start()});
+$('zoom').oninput=applyZoom;document.querySelectorAll('[data-zoom]').forEach(b=>b.onclick=()=>{$('zoom').value=b.dataset.zoom;applyZoom()});
+$('photo').onclick=()=>{if(!stream)return say('Ligue a câmera primeiro.');const w=video.videoWidth,h=video.videoHeight,c=document.createElement('canvas');c.width=w;c.height=h;const ctx=c.getContext('2d');const z=zoomCap?1:zoom,cw=w/z,ch=h/z;ctx.drawImage(video,(w-cw)/2,(h-ch)/2,cw,ch,0,0,w,h);c.toBlob(b=>{if(b)save(b,'A15-Pro-foto.jpg')},'image/jpeg',.96)};
+$('record').onclick=()=>{if(!stream)return say('Ligue a câmera primeiro.');if(recorder&&recorder.state==='recording'){recorder.stop();return}const mime=['video/mp4;codecs=h264','video/webm;codecs=vp9','video/webm;codecs=vp8','video/webm'].find(t=>MediaRecorder.isTypeSupported(t));try{chunks=[];recorder=new MediaRecorder(stream,mime?{mimeType:mime}:{});recorder.ondataavailable=e=>{if(e.data.size)chunks.push(e.data)};recorder.onstop=()=>{const type=recorder.mimeType||'video/webm';save(new Blob(chunks,{type}),'A15-Pro-video.'+(type.includes('mp4')?'mp4':'webm'));$('record').textContent='●';say('Gravação finalizada e arquivo enviado para download.')};recorder.start();$('record').textContent='■';say('Gravando. FPS real da câmera: '+(track.getSettings().frameRate||'não informado')+'.')}catch(e){say('Não foi possível gravar: '+e.message)}};
 })();
 </script></body></html>
