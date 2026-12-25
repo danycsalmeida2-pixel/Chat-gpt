@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#101522">
+<title>ELYNDRA — Ecos da Eternidade</title>
+<style>
+:root{--cyan:#70e8ff;--gold:#f2d18b;--panel:rgba(9,16,29,.78)}
+*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:#101522;color:#fff;font-family:Inter,system-ui,Arial}canvas{display:block;touch-action:none}
+#game{position:fixed;inset:0}#hud{position:fixed;inset:0;pointer-events:none}
+.panel{background:linear-gradient(135deg,rgba(10,18,32,.88),rgba(16,26,43,.58));border:1px solid rgba(153,220,255,.25);box-shadow:0 12px 36px #0005;backdrop-filter:blur(12px);border-radius:14px}
+#brand{position:absolute;top:16px;left:16px;padding:12px 16px;letter-spacing:.16em;font-size:12px;color:var(--gold)}#brand b{display:block;font-size:21px;letter-spacing:.22em;color:#fff}
+#status{position:absolute;top:16px;right:16px;padding:10px 14px;text-align:right;font-size:11px;color:#c5d8eb}
+#stats{position:absolute;left:16px;top:90px;width:210px;padding:12px} .name{font-weight:800;letter-spacing:.08em;font-size:13px}.sub{font-size:10px;color:#a9bfd2;margin:3px 0 9px}.bar{height:7px;border-radius:8px;background:#26354a;overflow:hidden;margin:5px 0 9px}.bar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#31c78b,#8cf2bd)}.xp i{width:32%;background:linear-gradient(90deg,#56bfff,#b3f3ff)}
+#quest{position:absolute;right:16px;top:90px;width:220px;padding:12px}.eyebrow{font-size:9px;letter-spacing:.18em;color:var(--gold)}#quest strong{display:block;margin:6px 0;font-size:13px}#quest p{margin:0;font-size:11px;color:#b8c9d9;line-height:1.5}
+#hint{position:absolute;bottom:18px;left:50%;transform:translateX(-50%);padding:9px 14px;font-size:11px;color:#d9e9f7;white-space:nowrap}
+#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #dffaff;border-radius:50%;opacity:.7;transform:translate(-50%,-50%)}
+#actions{position:absolute;right:22px;bottom:28px;display:flex;gap:12px;align-items:end;pointer-events:auto}
+.action{width:58px;height:58px;border-radius:50%;border:1px solid #9bdcfb88;background:linear-gradient(145deg,#223a55dd,#101a2bdd);color:white;font-weight:800;box-shadow:0 5px 18px #0008;touch-action:none}.action.big{width:72px;height:72px;border-color:#f3d69a99;color:#ffe7b7}.action small{display:block;font-size:8px;font-weight:500;color:#bed2e3}
+#stick{position:absolute;left:22px;bottom:26px;width:116px;height:116px;border-radius:50%;border:1px solid #a8dfff55;background:#14253a88;pointer-events:auto;touch-action:none}
+#nub{position:absolute;width:48px;height:48px;border-radius:50%;left:33px;top:33px;background:radial-gradient(circle at 35% 30%,#d8f7ff,#4b8eae);box-shadow:0 4px 18px #0008;opacity:.85}
+#toast{position:absolute;left:50%;top:24%;transform:translate(-50%,-10px);padding:10px 16px;opacity:0;transition:.25s;color:#fff;font-size:12px}#toast.show{opacity:1;transform:translate(-50%,0)}
+#start{position:fixed;inset:0;display:grid;place-items:center;background:radial-gradient(ellipse at 50% 42%,#27415b88,#080d18ee 70%);z-index:5;padding:22px}
+#start .card{max-width:440px;width:100%;padding:28px;text-align:center}
+#start h1{font-size:clamp(34px,9vw,58px);letter-spacing:.2em;margin:8px 0;color:#fff;text-shadow:0 0 28px #6ddfff88}
+#start .tag{color:var(--gold);letter-spacing:.24em;font-size:10px}
+#start p{color:#c1d1e0;line-height:1.65;font-size:13px}
+#play{border:0;border-radius:30px;padding:14px 30px;background:linear-gradient(90deg,#9ceaff,#e9d5a2);color:#102033;font-weight:900;letter-spacing:.12em;margin-top:10px}
+#loading{font-size:10px;color:#8ba8c1;margin-top:12px}
+@media(max-width:650px){#stats{top:82px;width:164px;padding:9px}#quest{top:auto;bottom:158px;right:12px;width:160px;padding:9px}#quest p{font-size:10px}#brand{top:10px;left:10px}#status{top:10px;right:10px}#hint{bottom:145px;font-size:9px}#stick{left:14px;bottom:18px;width:104px;height:104px}#nub{left:28px;top:28px}#actions{right:12px;bottom:20px;gap:7px}.action{width:49px;height:49px}.action.big{width:62px;height:62px}}
+</style>
+</head>
+<body>
+<div id="game"></div>
+<div id="hud">
+ <div id="brand" class="panel"><b>ELYNDRA</b>ECOS DA ETERNIDADE</div>
+ <div id="status" class="panel">PROTÓTIPO 0.1<br><span style="color:#70e8ff">AURELIS • VALE DO AMANHECER</span></div>
+ <div id="stats" class="panel"><div class="name">KAEL ARVEN <span style="color:#70e8ff">Lv. 1</span></div><div class="sub">PORTADOR DO ECO ASTRAL</div>VIDA<div class="bar"><i id="hp"></i></div>ENERGIA<div class="bar xp"><i></i></div></div>
+ <div id="quest" class="panel"><div class="eyebrow">MISSÃO PRINCIPAL</div><strong>O primeiro despertar</strong><p>Explore o vale e aproxime-se do cristal ancestral. Algo está chamando por você.</p></div>
+ <div id="crosshair"></div><div id="hint" class="panel">WASD mover • Mouse olhar • Espaço esquivar • Clique / J atacar</div>
+ <div id="stick"><div id="nub"></div></div>
+ <div id="actions"><button class="action" id="dodge">SHIFT<small>ESQUIVA</small></button><button class="action big" id="attack">ATACAR<small>ESPADA</small></button><button class="action" id="power">E<small>ASTRAL</small></button></div>
+ <div id="toast" class="panel"></div>
+</div>
+<div id="start"><div class="card panel"><div class="tag">UM NOVO MUNDO DESPERTA</div><h1>ELYNDRA</h1><div style="letter-spacing:.28em;color:#d9e8f6;font-size:10px">ECOS DA ETERNIDADE</div><p>Um RPG de fantasia em terceira pessoa. Explore o Vale do Amanhecer, descubra o poder astral e enfrente as criaturas que despertaram nas ruínas.</p><button id="play">ENTRAR NO MUNDO</button><div id="loading">Protótipo jogável • Three.js • Controles para PC e celular</div></div></div>
+<script type="module">
+import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+const mount=document.getElementById('game');
+const scene=new THREE.Scene();scene.background=new THREE.Color(0x9bc7d9);scene.fog=new THREE.FogExp2(0xa5c8d0,.008);
+const camera=new THREE.PerspectiveCamera(65,innerWidth/innerHeight,.1,500);
+const renderer=new THREE.WebGLRenderer({antialias:true,powerPreference:'high-performance'});
+renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2));renderer.setSize(innerWidth,innerHeight);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.12;mount.appendChild(renderer.domElement);
+scene.add(new THREE.HemisphereLight(0xdaf3ff,0x43513c,2.0));
+const sun=new THREE.DirectionalLight(0xffe2b2,3.2);sun.position.set(-35,55,25);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);sun.shadow.camera.left=-55;sun.shadow.camera.right=55;sun.shadow.camera.top=55;sun.shadow.camera.bottom=-55;scene.add(sun);
+const mat=(c,r=.8,m=0)=>new THREE.MeshStandardMaterial({color:c,roughness:r,metalness:m});
+const grass=mat(0x63845a),darkGrass=mat(0x3d6246),stone=mat(0x78858b),rock=mat(0x58666b),wood=mat(0x63432d),leaf=mat(0x315e49),leaf2=mat(0x527c55),gold=mat(0xe5c47d,.35,.55),blue=mat(0x66dfff,.25,.2),skin=mat(0xf0c4a4),cloth=mat(0x17283d),trim=mat(0x6bcce4,.35,.4);
+function box(parent,w,h,d,material,x,y,z){const o=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);o.position.set(x,y,z);o.castShadow=true;o.receiveShadow=true;parent.add(o);return o}
+function sphere(parent,r,material,x,y,z,sx=1,sy=1,sz=1){const o=new THREE.Mesh(new THREE.SphereGeometry(r,16,12),material);o.position.set(x,y,z);o.scale.set(sx,sy,sz);o.castShadow=true;parent.add(o);return o}
+const floor=new THREE.Mesh(new THREE.PlaneGeometry(240,240,80,80),grass);floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;scene.add(floor);
+// Rolling hills and distant mountains
+for(let i=0;i<26;i++){const a=i/26*Math.PI*2,rad=78+Math.random()*18,h=16+Math.random()*27,r=12+Math.random()*12;const m=new THREE.Mesh(new THREE.ConeGeometry(r,h,6),i%3?rock:stone);m.position.set(Math.cos(a)*rad,h/2-2,Math.sin(a)*rad);m.rotation.y=Math.random()*2;m.castShadow=true;scene.add(m)}
+// Hills in the playable valley
+for(let i=0;i<18;i++){const x=(Math.random()-.5)*95,z=(Math.random()-.5)*95;if(Math.hypot(x,z)<17)continue;const h=2+Math.random()*5;const o=new THREE.Mesh(new THREE.SphereGeometry(1,12,9),i%2?darkGrass:grass);o.position.set(x,-1.2,z);o.scale.set(8+Math.random()*8,h,8+Math.random()*8);o.receiveShadow=true;scene.add(o)}
+// Trees
+function tree(x,z,s=1){const g=new THREE.Group();g.position.set(x,0,z);g.scale.setScalar(s);scene.add(g);const trunk=new THREE.Mesh(new THREE.CylinderGeometry(.28,.48,4,8),wood);trunk.position.y=2;trunk.castShadow=true;g.add(trunk);for(let j=0;j<3;j++){const crown=new THREE.Mesh(new THREE.IcosahedronGeometry(2.1-j*.25,1),j%2?leaf:leaf2);crown.position.set((Math.random()-.5)*.8,3.6+j*1.1,0);crown.scale.set(1.2,1.15,1);crown.castShadow=true;g.add(crown)}}
+for(let i=0;i<105;i++){const x=(Math.random()-.5)*105,z=(Math.random()-.5)*105;if(Math.hypot(x,z)>13)tree(x,z,.7+Math.random()*.8)}
+// Ancient ruins and path
+for(let i=0;i<8;i++){const a=i/8*Math.PI*2,x=Math.cos(a)*13,z=Math.sin(a)*13;const p=box(scene,1.3,5,1.3,stone,x,2.5,z);p.rotation.z=(Math.random()-.5)*.12}
+for(let i=0;i<22;i++){const z=16+i*2.5;const p=new THREE.Mesh(new THREE.BoxGeometry(5,.12,2),mat(0x9b9b88));p.position.set(0,.03,z);p.receiveShadow=true;scene.add(p)}
+// Ancient glowing crystal
+const crystal=new THREE.Group();crystal.position.set(0,2,31);scene.add(crystal);const gem=new THREE.Mesh(new THREE.OctahedronGeometry(2.1,0),blue);gem.scale.set(.8,1.7,.8);gem.rotation.z=.18;gem.castShadow=true;crystal.add(gem);const ring=new THREE.Mesh(new THREE.TorusGeometry(3.1,.09,8,64),gold);ring.rotation.x=Math.PI/2;crystal.add(ring);const glow=new THREE.PointLight(0x5bdfff,18,25);glow.position.set(0,2,0);crystal.add(glow);
+// Player model
+const player=new THREE.Group();scene.add(player);
+const body=new THREE.Group();player.add(body);
+sphere(body,.43,cloth,0,1.25,0,1,1.35,.7);sphere(body,.29,skin,0,2.08,0,1,1.05,.95);
+const hair=sphere(body,.32,mat(0x17202c),0,2.3,-.04,1.05,.8,1.05);hair.rotation.x=-.12;
+for(let i=0;i<5;i++){const spike=new THREE.Mesh(new THREE.ConeGeometry(.12,.55,5),mat(0x17202c));spike.position.set((i-2)*.13,2.48,.04);spike.rotation.z=(i-2)*-.22;body.add(spike)}
+sphere(body,.055,blue,-.12,2.1,.27);sphere(body,.055,blue,.12,2.1,.27);
+box(body,.16,.72,.18,cloth,-.28,.62,0).rotation.z=-.08;box(body,.16,.72,.18,cloth,.28,.62,0).rotation.z=.08;
+box(body,.18,.72,.2,mat(0x263c53),-.18,.25,0);box(body,.18,.72,.2,mat(0x263c53),.18,.25,0);
+const sword=new THREE.Group();sword.position.set(.52,1.05,.05);body.add(sword);const blade=box(sword,.09,1.25,.13,blue,0,.68,0);blade.rotation.z=-.16;box(sword,.48,.09,.16,gold,0,.18,0);box(sword,.13,.35,.14,wood,0,-.02,0);
+// Enemy slimes
+const enemies=[];function slime(x,z){const g=new THREE.Group();g.position.set(x,.5,z);scene.add(g);const b=sphere(g,.75,mat(0x9a5bc5,.35),0,0,0,1.1,.82,1);sphere(g,.12,mat(0xffffff),-.23,.12,.58);sphere(g,.12,mat(0xffffff),.23,.12,.58);sphere(g,.055,mat(0x251b37),-.23,.12,.68);sphere(g,.055,mat(0x251b37),.23,.12,.68);g.userData={hp:3,alive:true,phase:Math.random()*6};enemies.push(g)}
+slime(8,15);slime(-9,22);slime(12,37);slime(-14,42);
+let yaw=0,pitch=.18,moveX=0,moveZ=0,keys={},started=false,hp=100,attackTimer=0,dodgeTimer=0,powerTimer=0,toastTimer=0;
+const toast=document.getElementById('toast');function say(t){toast.textContent=t;toast.classList.add('show');toastTimer=2.4}
+function attack(){if(!started||attackTimer>0)return;attackTimer=.48;body.rotation.y=-.5;let hit=false;for(const e of enemies){if(!e.userData.alive)continue;const dx=e.position.x-player.position.x,dz=e.position.z-player.position.z;const dist=Math.hypot(dx,dz);if(dist<4.3){e.userData.hp--;hit=true;if(e.userData.hp<=0){e.userData.alive=false;scene.remove(e);say('Criatura derrotada • +25 EXP')}else say('Golpe certeiro!')}}if(!hit)say('Ataque!');}
+function power(){if(!started||powerTimer>0)return;powerTimer=3;const burst=new THREE.Mesh(new THREE.SphereGeometry(3,20,16),new THREE.MeshBasicMaterial({color:0x69ddff,transparent:true,opacity:.35,wireframe:true}));burst.position.copy(player.position);burst.position.y=1;scene.add(burst);setTimeout(()=>scene.remove(burst),450);for(const e of enemies){if(e.userData.alive&&e.position.distanceTo(player.position)<7){e.userData.hp-=2;if(e.userData.hp<=0){e.userData.alive=false;scene.remove(e)}}}say('RUPTURA ASTRAL');}
+function dodge(){if(!started||dodgeTimer>0)return;dodgeTimer=.7;player.position.x+=Math.sin(yaw)*-3;player.position.z+=Math.cos(yaw)*-3}
+document.getElementById('attack').addEventListener('pointerdown',e=>{e.preventDefault();attack()});document.getElementById('power').addEventListener('pointerdown',e=>{e.preventDefault();power()});document.getElementById('dodge').addEventListener('pointerdown',e=>{e.preventDefault();dodge()});
+addEventListener('keydown',e=>{keys[e.key.toLowerCase()]=true;if(e.key.toLowerCase()==='j')attack();if(e.key.toLowerCase()==='e')power();if(e.key==='Shift')dodge()});addEventListener('keyup',e=>keys[e.key.toLowerCase()]=false);
+let dragging=false,lastX=0,lastY=0;renderer.domElement.addEventListener('pointerdown',e=>{if(e.pointerType==='mouse'){dragging=true;lastX=e.clientX;lastY=e.clientY}});addEventListener('pointerup',()=>dragging=false);addEventListener('pointermove',e=>{if(dragging){yaw-=(e.clientX-lastX)*.005;pitch=Math.max(-.15,Math.min(.75,pitch+(e.clientY-lastY)*.003));lastX=e.clientX;lastY=e.clientY}});
+const stick=document.getElementById('stick'),nub=document.getElementById('nub');let stickId=null;stick.addEventListener('pointerdown',e=>{stickId=e.pointerId;stick.setPointerCapture(stickId);stickMove(e)});stick.addEventListener('pointermove',e=>{if(e.pointerId===stickId)stickMove(e)});function stickMove(e){const r=stick.getBoundingClientRect(),cx=r.left+r.width/2,cy=r.top+r.height/2,dx=e.clientX-cx,dy=e.clientY-cy,len=Math.min(37,Math.hypot(dx,dy)),a=Math.atan2(dy,dx);moveX=Math.cos(a)*len/37;moveZ=Math.sin(a)*len/37;nub.style.transform='translate('+moveX*35+'px,'+moveZ*35+'px)'}function resetStick(){stickId=null;moveX=moveZ=0;nub.style.transform='translate(0,0)'}stick.addEventListener('pointerup',resetStick);stick.addEventListener('pointercancel',resetStick);
+renderer.domElement.addEventListener('touchstart',e=>{if(e.touches.length>1)return},{passive:true});
+document.getElementById('play').onclick=()=>{started=true;document.getElementById('start').style.display='none';say('Bem-vindo ao Vale do Amanhecer')};
+const clock=new THREE.Clock();const camTarget=new THREE.Vector3();
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.04),t=clock.elapsedTime;
+if(started){let ix=(keys.d?1:0)-(keys.a?1:0)+moveX,iz=(keys.s?1:0)-(keys.w?1:0)+moveZ;const len=Math.hypot(ix,iz);if(len>1){ix/=len;iz/=len}const speed=keys.control?9:5.3;const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));player.position.addScaledVector(forward,iz*speed*dt);player.position.addScaledVector(right,ix*speed*dt);player.position.x=THREE.MathUtils.clamp(player.position.x,-48,48);player.position.z=THREE.MathUtils.clamp(player.position.z,-48,65);if(len>.08){player.rotation.y=Math.atan2(-forward.x*iz+right.x*ix,-forward.z*iz-right.z*ix);body.position.y=Math.abs(Math.sin(t*10))*.055}else body.position.y=0;
+if(attackTimer>0){attackTimer-=dt;if(attackTimer<=0)body.rotation.y=0}if(dodgeTimer>0)dodgeTimer-=dt;if(powerTimer>0)powerTimer-=dt;
+for(const e of enemies){if(!e.userData.alive)continue;e.userData.phase+=dt*2;e.position.y=.5+Math.sin(e.userData.phase)*.12;const d=e.position.distanceTo(player.position);if(d<13){const dir=player.position.clone().sub(e.position).setY(0).normalize();e.position.addScaledVector(dir,dt*(d>2.1?1.3:0));if(d<1.5&&Math.random()<.006){hp=Math.max(0,hp-5);document.getElementById('hp').style.width=hp+'%';if(hp===0){hp=100;player.position.set(0,0,0);say('Você foi restaurado no ponto de origem')}}}}
+if(player.position.distanceTo(new THREE.Vector3(0,0,31))<5)sayOnce();
+}
+crystal.rotation.y= t*.35;gem.position.y=Math.sin(t*1.4)*.25;camera.position.set(player.position.x+Math.sin(yaw)*10,player.position.y+5.2+pitch*4,player.position.z+Math.cos(yaw)*10);camTarget.set(player.position.x,player.position.y+1.5,player.position.z);camera.lookAt(camTarget);renderer.render(scene,camera);if(toastTimer>0){toastTimer-=dt;if(toastTimer<=0)toast.classList.remove('show')}}
+let missionDone=false;function sayOnce(){if(!missionDone){missionDone=true;say('Cristal ancestral encontrado • Missão atualizada')}}
+loop();
+addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,innerWidth<700?1.5:2))});
+</script>
+</body>
+</html>
